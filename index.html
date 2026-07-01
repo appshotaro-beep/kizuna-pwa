@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KIZUNA</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KIZUNA">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#247C59">
+<style>
+:root{--ink:#13221a;--muted:#68766f;--line:#e3ece6;--green:#247c59;--green2:#eaf5ee;--blue:#2e7295;--red:#b76e79;--bg:#fafaf7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:linear-gradient(#fbfdfc,#edf7f1);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;color:var(--ink)}
+.app{max-width:430px;margin:auto;min-height:100vh;padding:18px 16px 96px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 14px}
+.logo{font-weight:900;font-size:23px;letter-spacing:.08em}.ver{font-size:12px;color:var(--muted);border:1px solid var(--line);background:white;border-radius:999px;padding:7px 10px}
+.card{background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:28px;padding:22px;margin:14px 0;box-shadow:0 12px 28px rgba(18,32,25,.06)}
+.hero{padding:30px 22px;background:linear-gradient(135deg,#fff,#f0f8f3)}
+h1{font-size:31px;line-height:1.25;margin:8px 0 12px}h2{font-size:21px;margin:0 0 14px}
+p{line-height:1.72;color:var(--muted);margin:8px 0}.small{font-size:12px;color:var(--muted)}
+.badge{display:inline-block;border-radius:999px;background:var(--green2);padding:6px 11px;font-size:12px;color:var(--green);font-weight:800}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:20px;padding:17px 16px;margin:10px 0;font-size:17px;font-weight:850;color:var(--ink);background:var(--green2)}
+.primary{background:var(--green);color:white}.blue{background:var(--blue);color:white}.danger{background:var(--red);color:white}.ghost{background:white;border:1px solid var(--line)}
+.bigbtn{font-size:24px;padding:24px 16px}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:18px;padding:15px;font-size:16px;margin:8px 0;background:white;color:var(--ink)}textarea{min-height:90px}
+.metric{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:13px 0}.metric:last-child{border-bottom:0}.metric b{font-size:18px}
+.story{border:1px solid var(--line);border-radius:22px;padding:16px;margin:12px 0;background:#fbfdfc}.story b{font-size:18px}
+.timer{font-size:58px;text-align:center;font-weight:900;margin:14px 0}.screen{display:none}.screen.active{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chip{border:1px solid var(--line);background:white;border-radius:999px;padding:10px 13px;font-weight:700}.chip.on{background:var(--green2);border-color:#a8d4bb;color:var(--green)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.nav-inner{max-width:430px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.nav button{text-align:center;border:0;background:transparent;border-radius:14px;padding:10px 2px;font-size:12px;color:var(--muted)}
+.install{display:none}.install.show{display:block}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="top"><div class="logo">KIZUNA</div><div class="ver">PWA v0.1</div></div>
+
+<section id="install" class="install card">
+  <h2>iPhoneに入れる</h2>
+  <p>Safariの共有ボタン → 「ホーム画面に追加」で、アプリのように使えます。</p>
+</section>
+
+<section id="home" class="screen active">
+  <div class="card hero">
+    <span class="badge">今日の入口</span>
+    <h1>おかえり。<br>今日も帰ろう。</h1>
+    <p id="promiseText">今日の約束：今日は帰る</p>
+    <button class="btn primary bigbtn" onclick="show('returnForm')">🏠 帰れた</button>
+    <button class="btn danger" onclick="show('sos')">今すぐ打ちたい</button>
+  </div>
+  <div class="card">
+    <h2>今日、守れたもの</h2>
+    <div class="metric"><span>帰れた回数</span><b id="totalReturns">0回</b></div>
+    <div class="metric"><span>守れたお金</span><b id="totalMoney">¥0</b></div>
+    <div class="metric"><span>取り戻した時間</span><b id="totalHours">0時間</b></div>
+  </div>
+  <div class="card">
+    <h2>今日、帰れた人</h2>
+    <div class="story"><p class="small">46歳 / 競輪</p><b>給料日だった。でも今日は真っ直ぐ帰れた。</b><p>受け取った 823</p></div>
+  </div>
+</section>
+
+<section id="returnForm" class="screen">
+  <div class="card hero">
+    <span class="badge">帰れた</span>
+    <h1>おかえり。</h1>
+    <p>今日守れたものを、一言だけ残そう。</p>
+    <div class="chips" id="chips"></div>
+    <input id="money" type="number" inputmode="numeric" placeholder="守れたお金 例：10000">
+    <input id="hours" type="number" inputmode="decimal" step="0.5" placeholder="守れた時間 例：3">
+    <textarea id="note" placeholder="一言だけ。例：給料日だったけど帰れた。"></textarea>
+    <button class="btn primary" onclick="saveReturn()">保存する</button>
+    <button class="btn ghost" onclick="show('home')">戻る</button>
+  </div>
+</section>
+
+<section id="returned" class="screen">
+  <div class="card hero">
+    <h1>おかえり。</h1>
+    <p>今日も人生が少し戻りました。</p>
+    <div class="story" id="lastRecord"></div>
+    <button class="btn primary" onclick="show('home')">ホームへ</button>
+  </div>
+</section>
+
+<section id="sos" class="screen">
+  <div class="card hero">
+    <span class="badge">SOS</span>
+    <h1>今どこにいる？</h1>
+    <button class="btn ghost" onclick="startTimer('家')">家</button>
+    <button class="btn ghost" onclick="startTimer('駅・電車')">駅・電車</button>
+    <button class="btn ghost" onclick="startTimer('パチンコ屋の前')">パチンコ屋の前</button>
+    <button class="btn ghost" onclick="startTimer('競輪場の前')">競輪場の前</button>
+    <button class="btn ghost" onclick="startTimer('その他')">その他</button>
+  </div>
+</section>
+
+<section id="timer" class="screen">
+  <div class="card hero">
+    <span class="badge">5分モード</span>
+    <div class="timer" id="timerText">05:00</div>
+    <h2>来てくれてありがとう。</h2>
+    <p id="sosMessage">5分だけ一緒にいよう。</p>
+    <button class="btn primary" onclick="show('returnForm')">帰れた</button>
+    <button class="btn ghost" onclick="show('sos')">戻る</button>
+  </div>
+</section>
+
+<section id="library" class="screen">
+  <div class="card">
+    <h1>体験談</h1>
+    <p>今日読むべき人。</p>
+    <div id="storyList"></div>
+  </div>
+</section>
+
+<section id="records" class="screen">
+  <div class="card">
+    <h1>記録</h1>
+    <div id="recordList"></div>
+    <button class="btn ghost" onclick="resetData()">記録をリセット</button>
+  </div>
+</section>
+
+<section id="profile" class="screen">
+  <div class="card">
+    <h1>設定</h1>
+    <p>今日の約束</p>
+    <input id="promiseInput" placeholder="今日は帰る">
+    <button class="btn primary" onclick="savePromise()">保存</button>
+    <button class="btn ghost" onclick="show('home')">ホームへ</button>
+  </div>
+</section>
+</div>
+
+<div class="nav"><div class="nav-inner">
+  <button onclick="show('home')">ホーム</button><button onclick="show('sos')">SOS</button><button onclick="show('library')">体験談</button><button onclick="show('records')">記録</button><button onclick="show('profile')">設定</button>
+</div></div>
+
+<script>
+const KEY='kizuna_returns_pwa_v001';
+const PROMISE_KEY='kizuna_promise_v001';
+const selectedItems = new Set();
+const items = ['お金','時間','家族','睡眠','健康','自分との約束'];
+let timerId=null;
+
+function getRecords(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function setRecords(records){localStorage.setItem(KEY,JSON.stringify(records))}
+function getPromise(){return localStorage.getItem(PROMISE_KEY)||'今日は帰る'}
+function savePromise(){localStorage.setItem(PROMISE_KEY,document.getElementById('promiseInput').value||'今日は帰る');render();show('home')}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='home'||id==='records'||id==='library'||id==='profile') render();
+  window.scrollTo(0,0);
+}
+function yen(n){return '¥'+Number(n||0).toLocaleString('ja-JP')}
+function escapeHtml(str){return String(str).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+
+function renderChips(){
+  const el=document.getElementById('chips');
+  el.innerHTML=items.map(x=>`<button class="chip ${selectedItems.has(x)?'on':''}" onclick="toggleItem('${x}')">${x}</button>`).join('');
+}
+function toggleItem(x){selectedItems.has(x)?selectedItems.delete(x):selectedItems.add(x);renderChips()}
+
+function render(){
+  const records=getRecords();
+  const totalMoney=records.reduce((s,r)=>s+Number(r.money||0),0);
+  const totalHours=records.reduce((s,r)=>s+Number(r.hours||0),0);
+  document.getElementById('totalReturns').textContent=records.length+'回';
+  document.getElementById('totalMoney').textContent=yen(totalMoney);
+  document.getElementById('totalHours').textContent=totalHours+'時間';
+  document.getElementById('promiseText').textContent='今日の約束：'+getPromise();
+  document.getElementById('promiseInput').value=getPromise();
+  renderChips();
+
+  const list=document.getElementById('recordList');
+  if(list){
+    list.innerHTML=records.length?records.slice().reverse().map(r=>`
+      <div class="story"><p class="small">${new Date(r.createdAt).toLocaleString('ja-JP')}</p>
+      <b>${yen(r.money)} / ${r.hours}時間</b>
+      <p>${r.items?.length?'守れたもの：'+escapeHtml(r.items.join('、')):''}</p>
+      <p>${escapeHtml(r.note||'今日も帰れた。')}</p></div>
+    `).join(''):'<p>まだ記録はありません。</p>';
+  }
+  const storyList=document.getElementById('storyList');
+  if(storyList){
+    storyList.innerHTML=[
+      ['92%似ています','40歳 / 店長 / 競輪','借金300万円から帰ってきた人','まだ帰れる。一人で抱えるな。'],
+      ['84%似ています','43歳 / パチンコ / 家族あり','給料日を越えられなかった男のその後','小さく帰れ。大きく変わる。']
+    ].map(s=>`<div class="story"><span class="badge">${s[0]}</span><p class="small">${s[1]}</p><b>${s[2]}</b><h2>昔の自分へ</h2><p><b>${s[3]}</b></p><button class="btn ghost" onclick="alert('受け取った。')">受け取った</button></div>`).join('');
+  }
+}
+
+function saveReturn(){
+  const money=Number(document.getElementById('money').value||0);
+  const hours=Number(document.getElementById('hours').value||0);
+  const note=document.getElementById('note').value.trim();
+  const rec={money,hours,note,items:[...selectedItems],createdAt:new Date().toISOString()};
+  const records=getRecords(); records.push(rec); setRecords(records);
+  document.getElementById('lastRecord').innerHTML=`<b>今日取り戻したもの</b><p>${yen(money)} / ${hours}時間</p><p>${rec.items.length?'守れたもの：'+escapeHtml(rec.items.join('、')):''}</p><p>${escapeHtml(note||'今日も帰れた。')}</p>`;
+  document.getElementById('money').value=''; document.getElementById('hours').value=''; document.getElementById('note').value=''; selectedItems.clear();
+  if(navigator.vibrate) navigator.vibrate(40);
+  show('returned');
+}
+function startTimer(place){
+  show('timer');
+  document.getElementById('sosMessage').textContent=place+'にいるんやな。5分だけ一緒にいよう。';
+  let sec=300; clearInterval(timerId);
+  timerId=setInterval(()=>{
+    sec--; if(sec<0){clearInterval(timerId); sec=0}
+    document.getElementById('timerText').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+  },1000);
+}
+function resetData(){if(confirm('記録を消しますか？')){localStorage.removeItem(KEY);render();show('home')}}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./service-worker.js')}
+document.getElementById('install').classList.add('show');
+render();
+</script>
+</body>
+</html>

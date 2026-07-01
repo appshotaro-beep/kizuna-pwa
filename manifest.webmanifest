@@ -1,0 +1,17 @@
+{
+  "name": "KIZUNA",
+  "short_name": "KIZUNA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAFAF7",
+  "theme_color": "#247C59",
+  "description": "おかえり。苦しい夜に、帰ってこられる場所。",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
